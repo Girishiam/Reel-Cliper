@@ -137,12 +137,15 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
       const y = top + step * ri + step / 2;
       if (showNum && row.rank != null) {
         const col = k.rankColors[(row.rank - 1) % k.rankColors.length];
+        /* in 'only while playing' mode, the playing clip's number stands out */
+        ctx.globalAlpha = k.labelMode === 'playing' && loc && row.owner !== loc.i ? 0.45 : 1;
         ctx.font = `${numSize}px ${FONT}`;
         ctx.lineWidth = numSize * 0.14;
         ctx.strokeStyle = '#000';
         ctx.strokeText(row.rank + '.', 44, y);
         ctx.fillStyle = col;
         ctx.fillText(row.rank + '.', 44, y);
+        ctx.globalAlpha = 1;
       }
       const owner = row.owner;
       if (owner !== -1 && loc && (k.labelMode === 'playing' ? owner === loc.i : owner <= loc.i) && clips[owner].label) {
