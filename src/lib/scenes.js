@@ -1,18 +1,37 @@
 import { seekVideo } from './videoPool.js';
 
 const SW = 48, SH = 27;
+const BINS = 8;
 
-function diff(a, b) {
-  let s = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+/** 2x2 spatial colour histogram (robust to motion, reacts to real scene changes). */
+function histogram(data) {
+  const h = new Float32Array(4 * 3 * BINS);
+  const cnt = [0, 0, 0, 0];
+  for (let y = 0; y < SH; y++) {
+    for (let x = 0; x < SW; x++) {
+      const blk = (y < 14 ? 0 : 2) + (x < 24 ? 0 : 1);
+      const p = (y * SW + x) * 4;
+      cnt[blk]++;
+      h[(blk * 3 + 0) * BINS + (data[p] >> 5)]++;
+      h[(blk * 3 + 1) * BINS + (data[p + 1] >> 5)]++;
+      h[(blk * 3 + 2) * BINS + (data[p + 2] >> 5)]++;
+    }
   }
-  return s / ((a.length / 4) * 3);
+  for (let b = 0; b < 4; b++) {
+    for (let k = 0; k < 3 * BINS; k++) h[b * 3 * BINS + k] /= cnt[b] * 4;
+  }
+  return h;
+}
+
+/** 0 (identical) … 2 (nothing in common) */
+function dist(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
+  return s / 3;
 }
 
 /**
  * Finds hard cuts between `start` and `end` (seconds) of a video URL.
- * Samples small frames, then refines each candidate at a finer step.
  * sens: 1 (only obvious cuts) … 10 (very sensitive). Returns cut times in seconds.
  */
 export async function detectScenes(url, start, end, { sens = 5, onProgress, signal } = {}) {
@@ -29,14 +48,13 @@ export async function detectScenes(url, start, end, { sens = 5, onProgress, sign
   const grab = async (t) => {
     await seekVideo(v, Math.min(t, (v.duration || end) - 0.01));
     ctx.drawImage(v, 0, 0, SW, SH);
-    return ctx.getImageData(0, 0, SW, SH).data;
+    return histogram(ctx.getImageData(0, 0, SW, SH).data);
   };
 
-  const absMin = 34 - sens * 2.2;       // 31.8 … 12
-  const ratio = 3.1 - sens * 0.18;      // 2.9 … 1.3
+  const T = 0.8 - sens * 0.05;   // 0.75 … 0.30
   const minLen = 0.8;
   const step = 0.2;
-  const times = [], diffs = [];
+  const times = [], score = [];
   let prev = null;
   try {
     const n = Math.floor((end - start) / step);
@@ -45,17 +63,15 @@ export async function detectScenes(url, start, end, { sens = 5, onProgress, sign
       const t = start + i * step;
       const cur = await grab(t);
       times.push(t);
-      diffs.push(prev ? diff(prev, cur) : 0);
+      score.push(prev ? dist(prev, cur) : 0);
       prev = cur;
       if (i % 3 === 0) onProgress && onProgress((i / n) * 0.85);
     }
-    /* candidates: strong jump compared with the neighbours */
+    /* candidates: local peaks above the threshold */
     const cands = [];
-    for (let i = 1; i < diffs.length; i++) {
-      let sum = 0, cnt = 0;
-      for (let j = Math.max(1, i - 4); j <= Math.min(diffs.length - 1, i + 4); j++) if (j !== i) { sum += diffs[j]; cnt++; }
-      const ctxAvg = cnt ? sum / cnt : 0;
-      if (diffs[i] > absMin && diffs[i] > ctxAvg * ratio) cands.push({ i, score: diffs[i] });
+    for (let i = 1; i < score.length; i++) {
+      const l = score[i - 1], r = i + 1 < score.length ? score[i + 1] : 0;
+      if (score[i] >= T && score[i] >= l && score[i] >= r) cands.push({ i, score: score[i] });
     }
     /* refine each candidate between its two samples */
     const cuts = [];
@@ -68,7 +84,7 @@ export async function detectScenes(url, start, end, { sens = 5, onProgress, sign
       for (let s = 1; s <= sub; s++) {
         const t = t0 + ((t1 - t0) * s) / sub;
         const cur = await grab(t);
-        const d = diff(last, cur);
+        const d = dist(last, cur);
         if (d > bestD) { bestD = d; best = t; }
         last = cur;
       }
