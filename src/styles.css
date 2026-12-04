@@ -96,7 +96,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .scene button{min-height:34px;padding:2px 8px;font-size:12px;font-variant-numeric:tabular-nums}
 .scene input{min-height:34px;padding:4px 10px}
 .sug{min-width:0}
-.sugPanel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow:auto;padding:2px}
+.sugPanel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:168px;overflow:auto;padding:2px}
+.sugSearch{flex:1 0 100%;position:sticky;top:0;z-index:1;min-height:34px;font-size:13px;padding:4px 12px;border-radius:999px}
+.sugNone{font-size:12px;opacity:.6;padding:4px 6px}
 .chipBtn{min-height:30px;padding:2px 12px;font-size:12px;border-radius:999px;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .chipBtn:hover{background:var(--acc);opacity:.88}
 .scene .sug{min-width:0}
