@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = {
   listTop: 70,
   listMode: 'full',
   showNumbers: true,
+  labelMode: 'keep',
   maxRows: 10,
   rankColors: DEFAULT_COLORS,
   res: '1080',

@@ -117,7 +117,7 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
       for (let r = start; r < start + cnt; r++) rows.push({ rank: r, owner: clips.findIndex((c) => +c.rank === r) });
     } else if (loc) {
       const idx = [];
-      for (let i = 0; i <= loc.i; i++) if (clips[i].label) idx.push(i);
+      for (let i = k.labelMode === 'playing' ? loc.i : 0; i <= loc.i; i++) if (clips[i].label) idx.push(i);
       idx.slice(-M).forEach((i) => rows.push({ rank: null, owner: i }));
     }
   }
@@ -145,7 +145,7 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
         ctx.fillText(row.rank + '.', 44, y);
       }
       const owner = row.owner;
-      if (owner !== -1 && loc && owner <= loc.i && clips[owner].label) {
+      if (owner !== -1 && loc && (k.labelMode === 'playing' ? owner === loc.i : owner <= loc.i) && clips[owner].label) {
         const lx = 44 + (showNum ? numW + 16 : 0);
         ctx.save();
         if (owner === loc.i) {

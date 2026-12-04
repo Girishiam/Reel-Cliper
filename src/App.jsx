@@ -346,6 +346,14 @@ export default function App() {
                 <Field label="Max rows at once"><Num value={settings.maxRows} min={3} max={20} step={1} onChange={(n) => set({ maxRows: Math.max(3, Math.min(20, Math.round(n))) })} /></Field>
                 <label className="chk"><input type="checkbox" checked={settings.showNumbers} onChange={(e) => set({ showNumbers: e.target.checked })} />Show rank numbers</label>
               </div>
+              <div className="row c2">
+                <Field label="Clip text">
+                  <select value={settings.labelMode} onChange={(e) => set({ labelMode: e.target.value })}>
+                    <option value="keep">Stays after its clip plays</option>
+                    <option value="playing">Only while its clip plays</option>
+                  </select>
+                </Field>
+              </div>
               <div className="row c3">
                 <Field label="Rank number size"><Num value={settings.numSize} min={30} max={200} onChange={(n) => set({ numSize: n })} /></Field>
                 <Field label="Label size"><Num value={settings.labelSize} min={24} max={160} onChange={(n) => set({ labelSize: n })} /></Field>
