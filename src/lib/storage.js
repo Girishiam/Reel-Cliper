@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from './defaults.js';
 
-const SETTINGS_KEY = 'reelclipper.settings.v1';
+const SETTINGS_KEY = 'reelclipper.settings.v2';
 const PROJECT_KEY = 'reelclipper.project.v1';
 
 export function loadSettings() {

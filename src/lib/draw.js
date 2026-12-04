@@ -101,49 +101,72 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
     });
   }
 
-  /* rank list: rows shrink to fit, so any number of clips stays readable */
+  /* rank list: modes (full / current clip only / hidden), optional numbers, scrolling window for many clips */
+  const mode = k.listMode || 'full';
+  const showNum = k.showNumbers !== false;
+  const M = Math.max(3, Math.round(k.maxRows || 10));
   const N = Math.max(1, clips.length, ...clips.map((c) => +c.rank || 0));
-  const top = y0 + k.listTop;
-  const avail = Math.max(100, ah - k.listTop - 30);
-  const step = Math.min(k.numSize * 1.55, avail / N);
-  const fit = Math.min(1, step / (k.numSize * 1.2));
-  const numSize = k.numSize * fit, labelSize = k.labelSize * fit;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign = 'left';
-  ctx.lineJoin = 'round';
-  ctx.font = `${numSize}px ${FONT}`;
-  const numW = ctx.measureText(N >= 10 ? '00.' : '0.').width;
-  for (let r = 1; r <= N; r++) {
-    const y = top + step * (r - 1) + step / 2;
-    const col = k.rankColors[(r - 1) % k.rankColors.length];
-    ctx.font = `${numSize}px ${FONT}`;
-    ctx.lineWidth = numSize * 0.14;
-    ctx.strokeStyle = '#000';
-    ctx.strokeText(r + '.', 44, y);
-    ctx.fillStyle = col;
-    ctx.fillText(r + '.', 44, y);
-    const owner = clips.findIndex((c) => +c.rank === r);
-    if (owner !== -1 && loc && owner <= loc.i && clips[owner].label) {
-      const lx = 44 + numW + 16;
-      ctx.save();
-      if (owner === loc.i) {
-        const p = Math.min(1, loc.local / 0.28);
-        const sc = 1 + 0.22 * Math.sin(p * Math.PI);
-        ctx.translate(lx, y);
-        ctx.scale(sc, sc);
-        ctx.translate(-lx, -y);
-      }
-      ctx.font = `bold ${labelSize}px ${LABEL_FONT}`;
-      ctx.lineWidth = labelSize * 0.17;
-      ctx.strokeStyle = '#000';
-      ctx.fillStyle = '#fff';
-      const maxLW = LW - lx - 30;
-      let txt = clips[owner].label;
-      while (txt.length > 1 && ctx.measureText(txt).width > maxLW) txt = txt.slice(0, -1);
-      ctx.strokeText(txt, lx, y);
-      ctx.fillText(txt, lx, y);
-      ctx.restore();
+  const rows = [];
+  if (mode === 'current') {
+    if (loc) rows.push({ rank: +clips[loc.i].rank || loc.i + 1, owner: loc.i });
+  } else if (mode === 'full') {
+    if (showNum) {
+      const cnt = Math.min(N, M);
+      const cur = loc ? +clips[loc.i].rank || 1 : 1;
+      const start = Math.max(1, Math.min(cur - Math.floor(cnt / 2), N - cnt + 1));
+      for (let r = start; r < start + cnt; r++) rows.push({ rank: r, owner: clips.findIndex((c) => +c.rank === r) });
+    } else if (loc) {
+      const idx = [];
+      for (let i = 0; i <= loc.i; i++) if (clips[i].label) idx.push(i);
+      idx.slice(-M).forEach((i) => rows.push({ rank: null, owner: i }));
     }
+  }
+  if (rows.length) {
+    const top = y0 + k.listTop;
+    const avail = Math.max(100, ah - k.listTop - 30);
+    const slots = mode === 'current' ? 1 : Math.min(Math.max(N, rows.length), M);
+    const step = Math.min(k.numSize * 1.55, avail / slots);
+    const fit = Math.min(1, step / (k.numSize * 1.2));
+    const numSize = k.numSize * fit, labelSize = k.labelSize * fit;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.font = `${numSize}px ${FONT}`;
+    const numW = showNum ? ctx.measureText(N >= 10 ? '00.' : '0.').width : 0;
+    rows.forEach((row, ri) => {
+      const y = top + step * ri + step / 2;
+      if (showNum && row.rank != null) {
+        const col = k.rankColors[(row.rank - 1) % k.rankColors.length];
+        ctx.font = `${numSize}px ${FONT}`;
+        ctx.lineWidth = numSize * 0.14;
+        ctx.strokeStyle = '#000';
+        ctx.strokeText(row.rank + '.', 44, y);
+        ctx.fillStyle = col;
+        ctx.fillText(row.rank + '.', 44, y);
+      }
+      const owner = row.owner;
+      if (owner !== -1 && loc && owner <= loc.i && clips[owner].label) {
+        const lx = 44 + (showNum ? numW + 16 : 0);
+        ctx.save();
+        if (owner === loc.i) {
+          const p = Math.min(1, loc.local / 0.28);
+          const sc = 1 + 0.22 * Math.sin(p * Math.PI);
+          ctx.translate(lx, y);
+          ctx.scale(sc, sc);
+          ctx.translate(-lx, -y);
+        }
+        ctx.font = `bold ${labelSize}px ${LABEL_FONT}`;
+        ctx.lineWidth = labelSize * 0.17;
+        ctx.strokeStyle = '#000';
+        ctx.fillStyle = '#fff';
+        const maxLW = LW - lx - 30;
+        let txt = clips[owner].label;
+        while (txt.length > 1 && ctx.measureText(txt).width > maxLW) txt = txt.slice(0, -1);
+        ctx.strokeText(txt, lx, y);
+        ctx.fillText(txt, lx, y);
+        ctx.restore();
+      }
+    });
   }
 
   /* watermark */

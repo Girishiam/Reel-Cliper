@@ -39,7 +39,7 @@ export default function ClipCard({ clip, index, count, url, onPatch, onMove, onD
         </div>
       </div>
       <div className="cardBar">
-        <span className="fname" title={clip.name}>{index + 1}. {clip.name}</span>
+        <span className="fname" title={clip.name}>{index + 1}. {clip.name} · {(clip.end - clip.start).toFixed(1)}s</span>
         <button onClick={onCut} title="Split this video into several rank clips">✂ Cut</button>
         <button onClick={onJump}>Jump</button>
         <button onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move up">↑</button>

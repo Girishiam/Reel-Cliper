@@ -25,6 +25,7 @@ export default function App() {
   const ready = useRef(false);
   const canvasRef = useRef(null);
   const fileInput = useRef(null);
+  const cutInput = useRef(null);
   const signal = useRef({ cancelled: false });
 
   const getVideo = useCallback((c) => poolGet(c.id, getUrl(c.fileId)), []);
@@ -68,7 +69,7 @@ export default function App() {
   }, [clips]);
 
   /* ---- clips ---- */
-  const addFiles = async (list) => {
+  const addFiles = async (list, opts = {}) => {
     const added = [];
     for (const f of list) {
       if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name)) continue;
@@ -79,8 +80,27 @@ export default function App() {
       addFile(fileId, { blob: f, url: URL.createObjectURL(f), name: f.name, dur: info.dur });
       added.push({ id: uid(), fileId, name: f.name, dur: info.dur, label: '', rank: 0, start: 0, end: +info.dur.toFixed(2), mute: false });
     }
-    if (added.length) setClips((cs) => renumber([...cs, ...added]));
+    if (added.length) {
+      setClips((cs) => renumber([...cs, ...added]));
+      if (opts.cut) { player.stop(); setCutId(added[0].id); }
+    }
   };
+  const addRef = useRef(addFiles);
+  addRef.current = addFiles;
+  useEffect(() => {
+    const over = (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setDragOn(true); } };
+    const leave = (e) => { if (!e.relatedTarget) setDragOn(false); };
+    const drop = (e) => {
+      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      setDragOn(false);
+      addRef.current([...e.dataTransfer.files]);
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => { window.removeEventListener('dragover', over); window.removeEventListener('dragleave', leave); window.removeEventListener('drop', drop); };
+  }, []);
   const patchClip = (id, patch) => setClips((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
   const releaseFile = (fileId, rest) => {
     if (!rest.some((c) => c.fileId === fileId)) { removeFile(fileId); delFile(fileId).catch(() => {}); }
@@ -240,16 +260,13 @@ export default function App() {
 
           {tab === 'clips' && (
             <div className="box">
-              <div
-                className={'drop' + (dragOn ? ' on' : '')}
-                onClick={() => fileInput.current.click()}
-                onDragOver={(e) => { e.preventDefault(); setDragOn(true); }}
-                onDragLeave={() => setDragOn(false)}
-                onDrop={(e) => { e.preventDefault(); setDragOn(false); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); }}
-              >
-                Tap or drop videos here
+              <div className="adds">
+                <button className="pri" onClick={() => fileInput.current.click()}>＋ Add clips</button>
+                <button onClick={() => cutInput.current.click()}>✂ Cut a full video</button>
                 <input ref={fileInput} type="file" accept="video/*" multiple hidden onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
+                <input ref={cutInput} type="file" accept="video/*" hidden onChange={(e) => { addFiles([...e.target.files], { cut: true }); e.target.value = ''; }} />
               </div>
+              <p className="hint tight">Add short clips from your computer, or cut one long video into clips. You can mix both. You can also drop files anywhere on the page.</p>
 
               {clips.map((c, i) => (
                 <ClipCard
@@ -311,12 +328,23 @@ export default function App() {
               <div className="row c2">
                 <Field label="Video fit">
                   <select value={settings.fit} onChange={(e) => set({ fit: e.target.value })}>
-                    <option value="contain">Fit (no crop)</option>
+                    <option value="cover">Fill the screen (crop)</option>
+                    <option value="contain">Fit (black bars)</option>
                     <option value="blur">Fit + blurred background</option>
-                    <option value="cover">Fill (crop)</option>
                   </select>
                 </Field>
                 <Field label="Bottom space"><Num value={settings.bottomH} min={0} max={600} onChange={(n) => set({ bottomH: n })} /></Field>
+              </div>
+              <div className="row c3">
+                <Field label="Rank list">
+                  <select value={settings.listMode} onChange={(e) => set({ listMode: e.target.value })}>
+                    <option value="full">Full list</option>
+                    <option value="current">Current clip only</option>
+                    <option value="none">Hidden</option>
+                  </select>
+                </Field>
+                <Field label="Max rows at once"><Num value={settings.maxRows} min={3} max={20} step={1} onChange={(n) => set({ maxRows: Math.max(3, Math.min(20, Math.round(n))) })} /></Field>
+                <label className="chk"><input type="checkbox" checked={settings.showNumbers} onChange={(e) => set({ showNumbers: e.target.checked })} />Show rank numbers</label>
               </div>
               <div className="row c3">
                 <Field label="Rank number size"><Num value={settings.numSize} min={30} max={200} onChange={(n) => set({ numSize: n })} /></Field>
@@ -364,6 +392,8 @@ export default function App() {
           )}
         </section>
       </main>
+
+      {dragOn && <div className="dropVeil">Drop videos to add them</div>}
 
       {cutClip && (
         <CutModal
