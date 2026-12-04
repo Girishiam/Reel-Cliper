@@ -101,21 +101,23 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
     });
   }
 
-  /* rank list */
+  /* rank list: rows shrink to fit, so any number of clips stays readable */
   const N = Math.max(1, clips.length, ...clips.map((c) => +c.rank || 0));
   const top = y0 + k.listTop;
   const avail = Math.max(100, ah - k.listTop - 30);
   const step = Math.min(k.numSize * 1.55, avail / N);
+  const fit = Math.min(1, step / (k.numSize * 1.2));
+  const numSize = k.numSize * fit, labelSize = k.labelSize * fit;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.lineJoin = 'round';
-  ctx.font = `${k.numSize}px ${FONT}`;
+  ctx.font = `${numSize}px ${FONT}`;
   const numW = ctx.measureText(N >= 10 ? '00.' : '0.').width;
   for (let r = 1; r <= N; r++) {
     const y = top + step * (r - 1) + step / 2;
     const col = k.rankColors[(r - 1) % k.rankColors.length];
-    ctx.font = `${k.numSize}px ${FONT}`;
-    ctx.lineWidth = k.numSize * 0.14;
+    ctx.font = `${numSize}px ${FONT}`;
+    ctx.lineWidth = numSize * 0.14;
     ctx.strokeStyle = '#000';
     ctx.strokeText(r + '.', 44, y);
     ctx.fillStyle = col;
@@ -131,8 +133,8 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
         ctx.scale(sc, sc);
         ctx.translate(-lx, -y);
       }
-      ctx.font = `bold ${k.labelSize}px ${LABEL_FONT}`;
-      ctx.lineWidth = k.labelSize * 0.17;
+      ctx.font = `bold ${labelSize}px ${LABEL_FONT}`;
+      ctx.lineWidth = labelSize * 0.17;
       ctx.strokeStyle = '#000';
       ctx.fillStyle = '#fff';
       const maxLW = LW - lx - 30;

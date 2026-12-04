@@ -121,11 +121,11 @@ export default function App() {
 
   /* ---- cut / split ---- */
   const cutClip = clips.find((c) => c.id === cutId) || null;
-  const splitInto = (c, bounds) => {
+  const splitInto = (c, bounds, labels = []) => {
     const pts = [c.start, ...bounds, c.end];
     const pieces = [];
     for (let i = 0; i < pts.length - 1; i++) {
-      pieces.push({ ...c, id: i === 0 ? c.id : uid(), label: i === 0 ? c.label : '', start: +pts[i].toFixed(2), end: +pts[i + 1].toFixed(2) });
+      pieces.push({ ...c, id: i === 0 ? c.id : uid(), label: labels[i] || (i === 0 ? c.label : ''), start: +pts[i].toFixed(2), end: +pts[i + 1].toFixed(2) });
     }
     setClips((cs) => renumber(cs.flatMap((x) => (x.id === c.id ? pieces : [x]))));
   };
@@ -139,18 +139,18 @@ export default function App() {
     setCutId(nid);
     return true;
   };
-  const applyCuts = (times) => {
+  const applyCuts = (times, labels = []) => {
     const c = cutClip;
     if (!c) return false;
     const b = [...new Set(times)].filter((t) => t > c.start + 0.2 && t < c.end - 0.2).sort((a, z) => a - z);
     if (!b.length) return false;
-    splitInto(c, b);
+    splitInto(c, b, b.length + 1 === labels.length ? labels : []);
     return true;
   };
   const splitEqual = (n) => {
     const c = cutClip;
     if (!c) return false;
-    n = Math.max(2, Math.min(30, n));
+    n = Math.max(2, Math.min(100, n));
     const len = (c.end - c.start) / n;
     if (len < 0.3) return false;
     splitInto(c, Array.from({ length: n - 1 }, (_, i) => c.start + len * (i + 1)));

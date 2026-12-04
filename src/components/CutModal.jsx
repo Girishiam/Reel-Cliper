@@ -11,6 +11,8 @@ export default function CutModal({ clip, url, onClose, onSplitHere, onSplitEqual
   const [sens, setSens] = useState(5);
   const [marks, setMarks] = useState([]);
   const [scan, setScan] = useState(null); // null | progress 0..1
+  const [titles, setTitles] = useState({}); // scene start time -> title
+  const inputs = useRef([]);
   const sig = useRef({ cancelled: false });
 
   useEffect(() => {
@@ -76,8 +78,33 @@ export default function CutModal({ clip, url, onClose, onSplitHere, onSplitEqual
           </div>
         )}
         {marks.length > 0 && (
+          <div className="scenes">
+            {[clip.start, ...marks].map((a, i, arr) => {
+              const b = i + 1 < arr.length ? arr[i + 1] : clip.end;
+              const key = a.toFixed(2);
+              return (
+                <div className="scene" key={key}>
+                  <span className="no">{i + 1}</span>
+                  <button onClick={() => seekTo(a)} title="Jump to this scene">{a.toFixed(1)}–{b.toFixed(1)}s</button>
+                  <input
+                    type="text" placeholder="Title, e.g. White Cat 😂" value={titles[key] || ''}
+                    ref={(el) => { inputs.current[i] = el; }}
+                    onFocus={() => seekTo(a)}
+                    onChange={(e) => setTitles((t) => ({ ...t, [key]: e.target.value }))}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && inputs.current[i + 1]) inputs.current[i + 1].focus(); }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {marks.length > 0 && (
           <div className="mrow">
-            <button className="pri" onClick={() => { const ok = onApplyCuts(marks); if (ok) { setMarks([]); flash(`Split into ${marks.length + 1} clips.`); } }}>
+            <button className="pri" onClick={() => {
+              const labels = [clip.start, ...marks].map((a) => titles[a.toFixed(2)] || '');
+              const ok = onApplyCuts(marks, labels);
+              if (ok) { setMarks([]); setTitles({}); flash(`Split into ${marks.length + 1} clips.`); }
+            }}>
               Split at {marks.length} cut point{marks.length > 1 ? 's' : ''}
             </button>
             <button onClick={addMark}>+ Add cut at current time</button>
@@ -85,7 +112,7 @@ export default function CutModal({ clip, url, onClose, onSplitHere, onSplitEqual
           </div>
         )}
         <div className="mrow">
-          <Field label="Equal parts"><Num value={n} min={2} max={30} step={1} onChange={setN} /></Field>
+          <Field label="Equal parts"><Num value={n} min={2} max={100} step={1} onChange={setN} /></Field>
           <button onClick={() => { const ok = onSplitEqual(Math.round(n)); flash(ok ? `Split into ${Math.round(n)} equal parts.` : 'Parts would be too short.'); }}>Split evenly</button>
           <Field label="Every … seconds"><Num value={every} min={0.5} step={0.5} onChange={setEvery} /></Field>
           <button onClick={() => { const ok = onSplitEvery(every); flash(ok ? 'Split.' : 'This piece is shorter than that.'); }}>Split every N s</button>

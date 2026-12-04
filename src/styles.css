@@ -90,6 +90,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .mrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
 .mrow>div{width:110px}
+.scenes{max-height:230px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.scene{display:grid;grid-template-columns:24px 98px 1fr;gap:8px;align-items:center;padding:3px}
+.scene .no{color:var(--mut);font-size:12px;text-align:right}
+.scene button{min-height:34px;padding:2px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.scene input{min-height:34px;padding:4px 10px}
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--field)}
 .chip button{min-height:30px;border:0;border-radius:0;padding:2px 10px;font-size:12px;font-variant-numeric:tabular-nums}
