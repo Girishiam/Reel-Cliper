@@ -95,6 +95,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .scene .no{color:var(--mut);font-size:12px;text-align:right}
 .scene button{min-height:34px;padding:2px 8px;font-size:12px;font-variant-numeric:tabular-nums}
 .scene input{min-height:34px;padding:4px 10px}
+.sug{min-width:0}
+.sugPanel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:132px;overflow:auto;padding:2px}
+.chipBtn{min-height:30px;padding:2px 12px;font-size:12px;border-radius:999px;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.chipBtn:hover{background:var(--acc);opacity:.88}
+.scene .sug{min-width:0}
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--field)}
 .chip button{min-height:30px;border:0;border-radius:0;padding:2px 10px;font-size:12px;font-variant-numeric:tabular-nums}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Num, Field } from './Fields.jsx';
 import { detectScenes } from '../lib/scenes.js';
+import SuggestInput from './SuggestInput.jsx';
 
 export default function CutModal({ clip, url, onClose, onSplitHere, onSplitEqual, onSplitEvery, onApplyCuts, onPatch }) {
   const vref = useRef(null);
@@ -86,11 +87,11 @@ export default function CutModal({ clip, url, onClose, onSplitHere, onSplitEqual
                 <div className="scene" key={key}>
                   <span className="no">{i + 1}</span>
                   <button onClick={() => seekTo(a)} title="Jump to this scene">{a.toFixed(1)}–{b.toFixed(1)}s</button>
-                  <input
-                    type="text" placeholder="Title, e.g. White Cat 😂" value={titles[key] || ''}
-                    ref={(el) => { inputs.current[i] = el; }}
+                  <SuggestInput
+                    placeholder="Pick or type a title" value={titles[key] || ''}
+                    inputRef={(el) => { inputs.current[i] = el; }}
                     onFocus={() => seekTo(a)}
-                    onChange={(e) => setTitles((t) => ({ ...t, [key]: e.target.value }))}
+                    onChange={(v) => setTitles((t) => ({ ...t, [key]: v }))}
                     onKeyDown={(e) => { if (e.key === 'Enter' && inputs.current[i + 1]) inputs.current[i + 1].focus(); }}
                   />
                 </div>

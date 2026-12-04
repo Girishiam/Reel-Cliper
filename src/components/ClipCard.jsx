@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Num, Field } from './Fields.jsx';
+import SuggestInput from './SuggestInput.jsx';
 
 export default function ClipCard({ clip, index, count, url, onPatch, onMove, onDelete, onCut, onJump, onDropOn }) {
   const [over, setOver] = useState(false);
@@ -27,7 +28,7 @@ export default function ClipCard({ clip, index, count, url, onPatch, onMove, onD
           <div className="f2">
             <Field label="Rank #"><Num value={clip.rank} min={1} step={1} onChange={(n) => onPatch({ rank: Math.max(1, Math.round(n)) })} /></Field>
             <Field label="Label (shown in the list)">
-              <input type="text" value={clip.label} placeholder="e.g. White Cat 😂" onChange={(e) => onPatch({ label: e.target.value })} />
+              <SuggestInput value={clip.label} placeholder="Pick or type a title" onChange={(v) => onPatch({ label: v })} />
             </Field>
           </div>
           <div className="f3">
