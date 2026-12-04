@@ -125,6 +125,19 @@ export default function App() {
     if (Number.isNaN(from) || from === to) return;
     setClips((cs) => { const a = [...cs]; const [m] = a.splice(from, 1); a.splice(to, 0, m); return a; });
   };
+  /* random order, but the best-ranked clip (#1) always plays last */
+  const shuffleKeepBestLast = () => setClips((cs) => {
+    if (cs.length < 2) return cs;
+    const minR = Math.min(...cs.map((c) => (Number.isFinite(+c.rank) ? +c.rank : Infinity)));
+    const best = cs.find((c) => +c.rank === minR);
+    const rest = cs.filter((c) => c !== best);
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    return [...rest, best];
+  });
+  const sortCountdown = () => setClips((cs) => [...cs].sort((a, b) => b.rank - a.rank));
   const numberAsc = () => setClips((cs) => cs.map((c, i) => ({ ...c, rank: i + 1 })));
   const numberDesc = () => setClips((cs) => cs.map((c, i) => ({ ...c, rank: cs.length - i })));
   const trimAll = () => setClips((cs) => cs.map((c) => ({ ...c, end: +Math.min(c.dur, c.start + Math.max(0.5, settings.maxSec)).toFixed(2) })));
@@ -282,9 +295,15 @@ export default function App() {
 
               {!!clips.length && (
                 <>
-                  <div className="mini">
+                  <label className="lbl">Play order (ranks stay with their clips)</label>
+                  <div className="mini tightTop">
+                    <button onClick={shuffleKeepBestLast} title="Random order, the clip ranked #1 plays last">🔀 Shuffle, #1 last</button>
+                    <button onClick={sortCountdown} title="Highest rank number first, #1 last">Countdown N → 1</button>
+                  </div>
+                  <label className="lbl">Numbering (by current order)</label>
+                  <div className="mini tightTop">
                     <button onClick={numberAsc} title="First clip = 1, second = 2 …">Number 1 → N</button>
-                    <button onClick={numberDesc} title="First clip = N … last clip = 1 (countdown)">Number N → 1</button>
+                    <button onClick={numberDesc} title="First clip = N … last clip = 1">Number N → 1</button>
                   </div>
                   <div className="row c3 end">
                     <Field label="Max seconds per clip"><Num value={settings.maxSec} min={0.5} step={0.5} onChange={(n) => set({ maxSec: n })} /></Field>
