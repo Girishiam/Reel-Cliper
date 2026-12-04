@@ -139,6 +139,14 @@ export default function App() {
     setCutId(nid);
     return true;
   };
+  const applyCuts = (times) => {
+    const c = cutClip;
+    if (!c) return false;
+    const b = [...new Set(times)].filter((t) => t > c.start + 0.2 && t < c.end - 0.2).sort((a, z) => a - z);
+    if (!b.length) return false;
+    splitInto(c, b);
+    return true;
+  };
   const splitEqual = (n) => {
     const c = cutClip;
     if (!c) return false;
@@ -289,6 +297,18 @@ export default function App() {
           {tab === 'look' && (
             <div className="box">
               <div className="row c2">
+                <Field label="Transition between clips">
+                  <select value={settings.trans} onChange={(e) => set({ trans: e.target.value })}>
+                    <option value="none">None (hard cut)</option>
+                    <option value="zoom">Zoom punch</option>
+                    <option value="flash">Flash</option>
+                    <option value="fade">Fade from black</option>
+                    <option value="slide">Slide in</option>
+                  </select>
+                </Field>
+                <Field label="Length (s)"><Num value={settings.transDur} min={0.1} max={1} step={0.1} onChange={(n) => set({ transDur: Math.max(0.1, Math.min(1, n)) })} /></Field>
+              </div>
+              <div className="row c2">
                 <Field label="Video fit">
                   <select value={settings.fit} onChange={(e) => set({ fit: e.target.value })}>
                     <option value="contain">Fit (no crop)</option>
@@ -349,7 +369,7 @@ export default function App() {
         <CutModal
           clip={cutClip} url={getUrl(cutClip.fileId)}
           onClose={() => setCutId(null)}
-          onSplitHere={splitHere} onSplitEqual={splitEqual} onSplitEvery={splitEvery}
+          onSplitHere={splitHere} onSplitEqual={splitEqual} onSplitEvery={splitEvery} onApplyCuts={applyCuts}
           onPatch={(p) => patchClip(cutClip.id, p)}
         />
       )}

@@ -10,6 +10,8 @@ export const DEFAULT_SETTINGS = {
   titleSize: 104,
   titleH: 250,
   fit: 'contain',
+  trans: 'zoom',
+  transDur: 0.3,
   bottomH: 170,
   wm: '',
   numSize: 82,

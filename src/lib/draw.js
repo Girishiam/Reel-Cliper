@@ -37,6 +37,18 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
       ctx.beginPath();
       ctx.rect(0, y0, LW, ah);
       ctx.clip();
+      /* transition into this clip (not on the first clip) */
+      const tp = loc.i > 0 && k.trans && k.trans !== 'none' ? Math.min(1, loc.local / Math.max(0.05, k.transDur || 0.3)) : 1;
+      const te = 1 - Math.pow(1 - tp, 3);
+      if (tp < 1) {
+        if (k.trans === 'slide') ctx.translate((1 - te) * LW, 0);
+        else if (k.trans === 'zoom') {
+          const z = 1 + 0.22 * (1 - te);
+          ctx.translate(LW / 2, y0 + ah / 2);
+          ctx.scale(z, z);
+          ctx.translate(-LW / 2, -(y0 + ah / 2));
+        }
+      }
       if (k.fit === 'cover') {
         const sc = Math.max(LW / vw, ah / vh), dw = vw * sc, dh = vh * sc;
         ctx.drawImage(v, (LW - dw) / 2, y0 + (ah - dh) / 2, dw, dh);
@@ -51,6 +63,16 @@ export function drawFrame(ctx, W, loc, k, clips, getVideo) {
         ctx.drawImage(v, (LW - dw) / 2, y0 + (ah - dh) / 2, dw, dh);
       }
       ctx.restore();
+      if (tp < 1 && (k.trans === 'fade' || k.trans === 'flash')) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, y0, LW, ah);
+        ctx.clip();
+        ctx.fillStyle = k.trans === 'fade' ? '#000' : '#fff';
+        ctx.globalAlpha = k.trans === 'fade' ? 1 - te : 0.9 * (1 - tp) * (1 - tp);
+        ctx.fillRect(0, y0, LW, ah);
+        ctx.restore();
+      }
     }
   }
 
