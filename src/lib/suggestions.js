@@ -3,9 +3,17 @@ import { useCallback, useState } from 'react';
 const KEY = 'reelclipper.suggestions.v1';
 
 export const DEFAULT_SUGGESTIONS = [
-  'Funny 😂', 'Why 😂', 'Happy 💀', 'Not now 😂', 'Unreal 🔥', 'Direct hit 💀',
-  'So close 😭', 'Nope 💀', 'Perfect 😮', 'What was that 😂', 'Genius 🧠', 'Chaos 😹',
-  'Cute 🥹', 'Scary 😱', 'Epic 🔥', 'Fail 💀', 'Smart 🧠', 'Lucky 🍀', 'Wow 😲', 'Brave 💪',
+  // one-word, funny
+  'Why 😂', 'Chaos 😹', 'Nope 💀', 'Oops 😬', 'Bruh 💀', 'Yikes 😳', 'Dead 💀', 'Goofy 🤪',
+  'Menace 😈', 'Clueless 🤡', 'Dramatic 🎭', 'Betrayed 😭', 'Cooked 🔥', 'Doomed ☠️', 'Slippery 🧼', 'Splash 💦',
+  'Zoomies 💨', 'Gravity 🍎', 'Plot twist 🌀', 'Panic 😱', 'Regret 😔', 'Genius 🧠', 'Legend 👑', 'Ninja 🥷',
+  'Sneaky 🥷', 'Silly 🤪', 'Sus 👀', 'Smooth 😎', 'Unreal 🔥', 'Epic 🔥', 'Wild 🐯', 'Fail 💀',
+  'Karma 😏', 'Oopsie 🙈', 'Hiss 🐍', 'Zoom 🚀', 'Flop 🫠', 'Yeet 🚀', 'Boing 🦘', 'Plop 💧',
+  'Wobbly 🥴', 'Dizzy 😵‍💫', 'Whoosh 🌪️', 'Crash 💥', 'Spicy 🌶️', 'Drama 🍿', 'Sleepy 😴', 'Confused 🤔',
+  'Cute 🥹', 'Scary 😱', 'Smart 🧠', 'Lucky 🍀', 'Wow 😲', 'Brave 💪', 'Funny 😂', 'Happy 💀',
+  // phrases
+  'Not now 😂', 'Direct hit 💀', 'So close 😭', 'Perfect 😮', 'What was that 😂',
+  // levels / tiers
   'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5',
   'S Tier', 'A Tier', 'B Tier', 'C Tier', 'D Tier'
 ];
